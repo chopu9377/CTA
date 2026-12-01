@@ -23,6 +23,10 @@ export const STATUS_RULES = {
 export const PLAN_RULES_V2_FROM = "2026-09-29";
 // 미리 푼 양이 같은 주 뒷날 목표를 채우는 규칙(v66)을 적용하는 첫 주. 그 전 주의 판정·저축은 그대로 둔다.
 export const PREPAY_FROM = "2026-10-18";
+// v103: 이 주부터는 초과분이 지난 주들의 부족분보다 이번 주 뒷날 목표를 먼저 채운다.
+// 지난 주 부족분은 이미 다음 주 역산에 들어가 있어서, 먼저 갚게 하면 같은 양을 두 번 하게 된다(주간 13/14인데 남은 목표 6개로 보이던 문제).
+// 주 끝까지 채우고 남은 초과만 지난 부족분을 갚는다(칸 색만 바뀜). 그 전 주들의 계산은 그대로다.
+export const LATER_FIRST_FROM = "2026-11-30";
 
 function entriesOf(data, goalId, from, to) {
   return data.entries
@@ -202,6 +206,7 @@ export function autoLedger(data, sums, today) {
       const weekEnd = addDays(ws, 7);
       const open = weekEnd > today;
       const prepay = ws >= PREPAY_FROM;
+      const laterFirst = ws >= LATER_FIRST_FROM;
       const debts = [];
       let credit = 0;
       // 이번 주는 미리 채운 양을 보여 주려고 주 끝까지 본다(미래 날은 아직 한 양이 0)
@@ -211,7 +216,7 @@ export function autoLedger(data, sums, today) {
         const diff = (d <= today ? sums.get(`${goal.id}|${d}`) || 0 : 0) - (targetsFor(data, d)[goal.id] || 0);
         if (diff > 0) {
           let pool = diff;
-          [...debts, ...closed].forEach((x) => {
+          (laterFirst ? debts : [...debts, ...closed]).forEach((x) => {
             const pay = Math.min(pool, x.left);
             x.left -= pay;
             pool -= pay;
@@ -225,6 +230,14 @@ export function autoLedger(data, sums, today) {
           }
           if (d < today && use < -diff) debts.push({ date: d, amount: -diff - use, left: -diff - use, open });
         }
+      }
+      // v103: 이번 주 뒷날을 다 채우고 남은 초과로 지난 주들의 부족분을 오래된 순으로 갚는다
+      if (laterFirst && credit > 0) {
+        closed.forEach((x) => {
+          const pay = Math.min(credit, x.left);
+          x.left -= pay;
+          credit -= pay;
+        });
       }
       debts.forEach((x) => out.set(`${goal.id}|${x.date}`, x));
       closed.push(...debts.filter((x) => x.left > 0));
