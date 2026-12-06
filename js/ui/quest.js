@@ -7,6 +7,14 @@ import { formatDuration } from "./shared.js";
 import { TRACK_LABEL } from "../presets.js";
 import { trackPace } from "../pace.js";
 
+// 퀘스트 배지(v106, 오리지널): 금색 동전 모양 원 + 흰 느낌표, 지금 퀘스트는 은은하게 빛난다. 깬 퀘스트는 초록 체크 배지.
+export function questBadge(kind = "now", size = 20) {
+  const body = kind === "done"
+    ? `<circle cx="12" cy="12" r="10.5" fill="#1baf7a" stroke="#0d7a53" stroke-width="1.5"/><path d="M7.2 12.4l3.1 3.1 6.5-6.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`
+    : `<circle cx="12" cy="12" r="10.5" fill="#f5b60c" stroke="#a86a00" stroke-width="1.5"/><circle cx="12" cy="12" r="8" fill="none" stroke="#ffe08a" stroke-width="1.2" opacity=".9"/><path d="M12 5.6v8" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.9" fill="#fff"/>`;
+  return `<svg class="quest-badge ${kind}" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${body}</svg>`;
+}
+
 const ORDER = ["재무회계", "원가관리회계", "법인세", "소득세", "부가세", "세법학"];
 const rank = (g) => {
   const i = ORDER.indexOf(g.subject);
@@ -33,12 +41,12 @@ export function questPlan(goals, rowFor, light) {
 
 export function questListHTML(plan, rowHTML, peek) {
   const { quests, cleared, current, locked } = plan;
-  const head = `<div class="quest-head"><span><i class="quest-mark" aria-hidden="true">!</i>오늘 퀘스트</span><b>${cleared.length} / ${quests.length}</b></div>`;
-  const done = cleared.map((g) => `<div class="quest-done">${rowHTML(g)}</div>`).join("");
+  const head = `<div class="quest-head"><span>${questBadge("now", 22)}오늘 퀘스트</span><b>${cleared.length} / ${quests.length}</b></div>`;
+  const done = cleared.map((g) => `<div class="quest-done">${questBadge("done", 18)}${rowHTML(g)}</div>`).join("");
   if (!current) {
     return `${head}${done}<div class="quest-clear">🏆 오늘 퀘스트 클리어! 지금부터는 전부 보너스예요</div>`;
   }
-  const now = `<div class="quest-label"><i class="quest-mark sm" aria-hidden="true">!</i>지금 퀘스트</div><div class="quest-now">${rowHTML(current)}</div>`;
+  const now = `<div class="quest-label">${questBadge("now", 16).replace("quest-badge now", "quest-badge now glow")}지금 퀘스트</div><div class="quest-now">${rowHTML(current)}</div>`;
   const rest = !locked.length
     ? `<p class="quest-note">마지막 퀘스트예요</p>`
     : peek
