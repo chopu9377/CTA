@@ -33,12 +33,12 @@ export function questPlan(goals, rowFor, light) {
 
 export function questListHTML(plan, rowHTML, peek) {
   const { quests, cleared, current, locked } = plan;
-  const head = `<div class="quest-head"><span>⚔️ 오늘 퀘스트</span><b>${cleared.length} / ${quests.length}</b></div>`;
+  const head = `<div class="quest-head"><span><i class="quest-mark" aria-hidden="true">!</i>오늘 퀘스트</span><b>${cleared.length} / ${quests.length}</b></div>`;
   const done = cleared.map((g) => `<div class="quest-done">${rowHTML(g)}</div>`).join("");
   if (!current) {
     return `${head}${done}<div class="quest-clear">🏆 오늘 퀘스트 클리어! 지금부터는 전부 보너스예요</div>`;
   }
-  const now = `<div class="quest-label">지금 퀘스트</div><div class="quest-now">${rowHTML(current)}</div>`;
+  const now = `<div class="quest-label"><i class="quest-mark sm" aria-hidden="true">!</i>지금 퀘스트</div><div class="quest-now">${rowHTML(current)}</div>`;
   const rest = !locked.length
     ? `<p class="quest-note">마지막 퀘스트예요</p>`
     : peek
@@ -47,8 +47,14 @@ export function questListHTML(plan, rowHTML, peek) {
   return `${head}${done}${now}${rest}`;
 }
 
+// 퀘스트 밖(오늘 목표 없는 과목)에서 푼 양이나 이월만 있는 과목은 "보너스"로 묶어 따로 보여 준다
+export function bonusRowsHTML(goals, rowHTML) {
+  if (!goals.length) return "";
+  return `<div class="quest-bonus-title">보너스 <small>오늘 퀘스트 밖에서 한 것 · 이월</small></div>${goals.map(rowHTML).join("")}`;
+}
+
 export function questToggleHTML(on) {
-  return `<button class="quest-mode" data-action="toggle-quest-mode" type="button">${on ? "전체 목록으로 보기" : "⚔️ 퀘스트로 보기"}</button>`;
+  return `<button class="quest-mode" data-action="toggle-quest-mode" type="button">${on ? "전체 목록으로 보기" : "! 퀘스트로 보기"}</button>`;
 }
 
 const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;

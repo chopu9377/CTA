@@ -9,7 +9,7 @@ import { postponeLineHTML } from "./postpone.js";
 import { postponeIn } from "../postpone.js";
 import { minutesOn, entryMinutes } from "../minutes.js";
 import * as sw from "../stopwatch.js";
-import { questPlan, questListHTML, questToggleHTML, paceLineHTML } from "./quest.js";
+import { questPlan, questListHTML, questToggleHTML, paceLineHTML, bonusRowsHTML } from "./quest.js";
 
 // 남은 이월: 고정 목표의 이월 + 자동 목표의 이번 주 부족분(주가 끝나면 다음 주 역산에 흡수되어 빠진다)
 function carryOf(data, ctx, goalId) {
@@ -388,7 +388,7 @@ export function renderToday(data, ctx, today, ui, dawn = null) {
         : !goals.length
           ? `<p class="empty-state">목표가 없어요. 편집에서 추가해보세요.</p>`
           : questing
-            ? `${questListHTML(quest, rowHTML, ui.questPeek)}${activeGoals.filter((g) => !quest.quests.includes(g)).map(rowHTML).join("")}${quietHTML}`
+            ? `${questListHTML(quest, rowHTML, ui.questPeek)}${bonusRowsHTML(activeGoals.filter((g) => !quest.quests.includes(g)), rowHTML)}${quietHTML}`
             : `${activeGoals.map(rowHTML).join("")}${quietHTML}`}
       ${ui.editing || report.kind || !goals.length ? "" : questToggleHTML(ui.questOn)}
       ${ui.editing ? "" : maintSectionHTML(data, ctx, today, maintGoals, maintTargets, sheetOpen ? selected : null)}

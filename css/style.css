@@ -2612,3 +2612,36 @@ textarea:focus {
   color: var(--text-muted);
   text-decoration: underline;
 }
+
+/* v105 퀘스트 느낌표 · 보너스 묶음 */
+.quest-mark {
+  display: inline-block;
+  margin-right: 6px;
+  font-style: normal;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffd21f;
+  -webkit-text-stroke: 1.5px #5a3d00;
+  paint-order: stroke fill;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  vertical-align: -2px;
+}
+
+.quest-mark.sm {
+  margin-right: 4px;
+  font-size: 15px;
+  -webkit-text-stroke-width: 1px;
+}
+
+.quest-bonus-title {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.quest-bonus-title small {
+  font-weight: 400;
+  color: var(--text-muted);
+}
