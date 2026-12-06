@@ -38,6 +38,7 @@ const ui = {
   pickerAnim: false,
   revealSelected: false,
   quietOpen: false,
+  questPeek: false,
   tomorrowOpen: false,
   revealed: new Set(), // 내일 미리보기에서 뒤집어 본 카드("날짜|목표id")
   bonusPick: false,
@@ -65,6 +66,7 @@ function render() {
   const data = storage.getData();
   const ctx = buildContext(data, today);
   ui.light = storage.isLightDay(today);
+  ui.questOn = storage.isQuestOn();
 
   const weekly = ui.weeklyUntil >= today;
   if (weekly && (ui.view === "week" || ui.view === "today")) root.innerHTML = renderWeeklyInput(data, ctx, today, ui);

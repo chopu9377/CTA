@@ -9,6 +9,7 @@ import { postponeLineHTML } from "./postpone.js";
 import { postponeIn } from "../postpone.js";
 import { minutesOn, entryMinutes } from "../minutes.js";
 import * as sw from "../stopwatch.js";
+import { questPlan, questListHTML, questToggleHTML, paceLineHTML } from "./quest.js";
 
 // 남은 이월: 고정 목표의 이월 + 자동 목표의 이번 주 부족분(주가 끝나면 다음 주 역산에 흡수되어 빠진다)
 function carryOf(data, ctx, goalId) {
@@ -136,7 +137,7 @@ function yesterdayLineHTML(data, today) {
   return `<div class="yday-line"><b>어제</b>${kind && !items.length ? ` ${kind}` : ""}${items.join("")}</div>`;
 }
 
-function dayNoticeHTML(data, today, report) {
+function dayNoticeHTML(data, today, report, quest = null) {
   const load = dayLoad(data, today, today);
   // 앞날에 미리 풀어 채운 몫은 오늘 할 시간에서 뺀다
   load.minutes -= report.rows.reduce((s, r) => s + Math.min(r.prepaid, r.target) * minutesOn(r.goal, today), 0);
@@ -145,6 +146,8 @@ function dayNoticeHTML(data, today, report) {
   if (report.kind) {
     return `<div class="notice">${report.kind === "rest" ? "오늘은 휴식일이에요" : "오늘은 복습일이에요 — 진도 대신 이번 주 공부를 다시 떠올려봐요"}${holiday}</div>`;
   }
+  // 퀘스트 모드는 오늘 전체 양을 숨긴다(시작 전 압박을 줄이려는 것이라 합계·과부하 경고도 안 띄운다)
+  if (quest) return `<div class="notice">오늘은 ${type}이에요${holiday} · 퀘스트 ${quest.quests.length}개</div>`;
   const head = `<div class="notice">오늘은 ${type}이에요${holiday} · 공부 가능 ${formatDuration(load.limit)} · 오늘 목표 합계 약 ${formatDuration(load.minutes)}</div>`;
   const warn = load.minutes > load.limit
     ? `<div class="notice warn">오늘 목표 합계가 공부 가능 시간(${formatDuration(load.limit)})보다 ${formatDuration(load.minutes - load.limit)} 많아요. 목표를 줄이거나 다른 날로 옮겨보세요.</div>`
@@ -334,7 +337,9 @@ export function renderToday(data, ctx, today, ui, dawn = null) {
   const rowFor = (goal) => report.rows.find((r) => r.goal.id === goal.id) || { goal, target: 0, done: ctx.sums.get(`${goal.id}|${today}`) || 0 };
   const maintGoals = maintenanceGoals(data, today, today);
   const maintTargets = maintenanceTargets(data, today, today);
-  const selected = [...goals, ...maintGoals].find((g) => g.id === ui.selectedGoalId) || goals[0] || maintGoals[0];
+  const quest = ui.questOn && !report.kind ? questPlan(goals, rowFor, ui.light) : null;
+  const questing = !!quest && quest.quests.length > 0;
+  const selected = [...goals, ...maintGoals].find((g) => g.id === ui.selectedGoalId) || (questing && quest.current) || goals[0] || maintGoals[0];
   const sheetOpen = !ui.editing && ui.pickerOpen && !!selected;
   const names = [...new Set(data.goals.map((g) => g.subject))];
   const allAuto = goals.length > 0 && goals.every((g) => editModeOf(data, g) !== "fixed");
@@ -365,7 +370,8 @@ export function renderToday(data, ctx, today, ui, dawn = null) {
       <div class="section-header-row"><h2 class="section-title">오늘 ${formatKoreanDate(today)}</h2>
         <button class="btn btn-secondary btn-sm" data-action="toggle-edit" type="button">${ui.editing ? "완료" : "편집"}</button></div>
       ${ui.editing ? "" : dawnNoticeHTML(dawn)}
-      ${ui.editing ? "" : dayNoticeHTML(data, today, report)}
+      ${ui.editing ? "" : dayNoticeHTML(data, today, report, questing ? quest : null)}
+      ${ui.editing ? "" : paceLineHTML(data, today)}
       ${ui.editing ? "" : yesterdayLineHTML(data, today)}
       ${ui.editing ? "" : lightHTML(data, report, ui.light)}
       ${ui.editing ? "" : postponeLineHTML(data, ctx, today, report)}
@@ -379,9 +385,12 @@ export function renderToday(data, ctx, today, ui, dawn = null) {
            <p class="hint">${allAuto ? "이름·단위·주 며칠 할지를 직접 수정해요. 하루 목표는 자동 계획이 계산해요." : "이름·단위·주 며칠 할지(고정 목표는 평일/주말 목표도)를 직접 수정해요."} 어느 요일에 할지는 매주 랜덤으로 정해져요(요일별 시간은 고르게, 과목이 3일 넘게 비지 않게). 삭제해도 지난 기록은 남아요. 같은 과목 이름이면 색도 같아요. 공휴일은 주말로 계산해요.</p>
            <datalist id="subject-names">${names.map((n) => `<option value="${escapeHtml(n)}">`).join("")}</datalist>
            <datalist id="unit-names">${UNIT_SUGGESTIONS.map((n) => `<option value="${n}">`).join("")}</datalist>`
-        : goals.length
-          ? `${activeGoals.map(rowHTML).join("")}${quietHTML}`
-          : `<p class="empty-state">목표가 없어요. 편집에서 추가해보세요.</p>`}
+        : !goals.length
+          ? `<p class="empty-state">목표가 없어요. 편집에서 추가해보세요.</p>`
+          : questing
+            ? `${questListHTML(quest, rowHTML, ui.questPeek)}${activeGoals.filter((g) => !quest.quests.includes(g)).map(rowHTML).join("")}${quietHTML}`
+            : `${activeGoals.map(rowHTML).join("")}${quietHTML}`}
+      ${ui.editing || report.kind || !goals.length ? "" : questToggleHTML(ui.questOn)}
       ${ui.editing ? "" : maintSectionHTML(data, ctx, today, maintGoals, maintTargets, sheetOpen ? selected : null)}
       ${ui.editing || sheetOpen ? "" : undoLineHTML(data, today)}
     </div>

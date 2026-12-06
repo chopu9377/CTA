@@ -4,7 +4,7 @@ import { postponeDest, postponeOut } from "./postpone.js";
 import { getData, persist, uid, refreshToday, replaceData, markReplan, appToday } from "./store.js";
 
 // app.js는 저장 관련 함수를 모두 이 파일에서 가져온다(핵심은 store.js, 목표·기록 변경은 goals.js).
-export { getData, freezeDayTargets, legacyDataJson, appToday, dawnInfo, setDawnChoice, isLightDay, setLightDay } from "./store.js";
+export { getData, freezeDayTargets, legacyDataJson, appToday, dawnInfo, setDawnChoice, isLightDay, setLightDay, isQuestOn, setQuestOn } from "./store.js";
 export * from "./goals.js";
 
 // 휴식일 변경의 공통 경로(dates: 바뀌는 날짜들, apply: dayKinds를 실제로 바꾸는 함수).

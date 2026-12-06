@@ -270,6 +270,17 @@ export function createActions({ ui, render, toast, overlay, showSettleSheet, clo
       ui.pickerOpen = false;
       render();
     },
+    "toggle-quest-peek"() {
+      ui.questPeek = !ui.questPeek;
+      render();
+    },
+    "toggle-quest-mode"() {
+      const on = !storage.isQuestOn();
+      storage.setQuestOn(on);
+      ui.questPeek = false;
+      toast(on ? "퀘스트 모드 · 하나씩 깨 봐요" : "전체 목록으로 봐요");
+      render();
+    },
     "toggle-quiet"() {
       ui.quietOpen = !ui.quietOpen;
       render();

@@ -359,6 +359,24 @@ export function setLightDay(dateStr) {
   else localStorage.removeItem(LIGHT_KEY);
 }
 
+// 오늘 탭 퀘스트 모드(v104): 기본 켜짐, 끈 기기만 표시해 둔다(동기화·백업 대상 아님)
+const QUEST_OFF_KEY = "cta-quest-off";
+
+export function isQuestOn() {
+  try {
+    return localStorage.getItem(QUEST_OFF_KEY) !== "1";
+  } catch (e) {
+    return true;
+  }
+}
+
+export function setQuestOn(on) {
+  try {
+    if (on) localStorage.removeItem(QUEST_OFF_KEY);
+    else localStorage.setItem(QUEST_OFF_KEY, "1");
+  } catch (e) { /* 저장이 막힌 기기에서는 이번 화면에서만 */ }
+}
+
 export function setDawnChoice(date) {
   writeDawnChoice(todayStr(), date);
 }
