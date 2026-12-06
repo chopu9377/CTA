@@ -81,5 +81,5 @@ export function paceLineHTML(data, today) {
   const head = p.margin >= 0
     ? `✅ 이 속도면 ${label} 마감(${md(p.end)})보다 공부일 ${p.margin}일 먼저 끝나요`
     : `📈 하루 평균 ${formatDuration(p.needPerDay - p.recentPerDay)} 더 하면 ${label} 마감(${md(p.end)})에 맞아요`;
-  return `<div class="pace-line${p.margin >= 0 ? " ok" : ""}"><b>${head}</b><small>필요 하루 ${need} · 최근 2주 공부한 날 ${recent} · 월요일마다 다시 계산해요</small></div>`;
+  return `<div class="pace-line${p.margin >= 0 ? " ok" : ""}"><b>${head}</b><small>필요 하루 ${need} · ${md(p.recentFrom)}~${md(p.recentTo)} 중 공부한 ${p.recentDays}일 평균 ${recent} · 월요일마다 다시 계산해요</small></div>`;
 }

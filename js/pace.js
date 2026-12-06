@@ -58,5 +58,5 @@ export function trackPace(data, today) {
   let margin = null; // 공부일 기준 여유(+) / 모자람(−)
   if (needMin <= 0) margin = availDays;
   else if (recentPerDay > 0) margin = Math.round(availDays - needMin / recentPerDay);
-  return { track, weekStart: ws, end, needMin, availDays, needPerDay, recentMin, recentDays, recentPerDay, margin };
+  return { track, weekStart: ws, recentFrom: from, recentTo: addDays(ws, -1), end, needMin, availDays, needPerDay, recentMin, recentDays, recentPerDay, margin };
 }
