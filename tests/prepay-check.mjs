@@ -67,4 +67,17 @@ check("규칙 적용 전 주는 그대로(초과가 뒷날을 채우지 않음)"
   assert.equal(c.prepaid.get("a|2026-10-13"), undefined);
   assert.equal(c.autoDebts.get("a|2026-10-13").left, 3);
 });
+// v108: debtResetFrom(교재 교체일)이 든 주부터는 그 전 주들에 남은 부족분을 cleared로 표시하고 초과분이 갚지 않는다(칸 색·남은 양은 그대로)
+check("교재 교체 전 부족분은 cleared, 이후 초과분이 갚지 않음", () => {
+  const d = fixture(7);
+  d.goals[0].debtResetFrom = "2026-10-19";
+  bumpVersion();
+  const c = buildContext(d, TODAY);
+  assert.equal(c.autoDebts.get("a|2026-10-13").cleared, true);
+  assert.equal(c.autoDebts.get("a|2026-10-13").left, 3);
+  assert.equal(c.autoDebts.get("a|2026-10-17").left, 1);
+  assert.equal(c.prepaid.get("a|2026-10-19"), 3); // 지난 부족분 대신 뒷날을 채움
+  assert.equal(c.prepaid.get("a|2026-10-20"), 2);
+  assert.equal(dayReport(d, c, "2026-10-13", TODAY).status, "miss"); // 못 갚은 날은 미달 그대로
+});
 console.log(`prepay-check: ${checks} checks passed`);

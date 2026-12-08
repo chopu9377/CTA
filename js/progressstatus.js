@@ -13,7 +13,7 @@ const RECENT_WEEKS = 2;
 function unpaidOf(ctx, goal) {
   let sum = 0;
   ctx.autoDebts.forEach((x, key) => {
-    if (key.startsWith(`${goal.id}|`) && x.left > 0) sum += x.left;
+    if (key.startsWith(`${goal.id}|`) && x.left > 0 && !x.cleared) sum += x.left; // cleared: 교재를 바꿔 지운 옛 부족분(v108)
   });
   return sum;
 }

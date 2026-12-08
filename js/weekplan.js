@@ -202,8 +202,18 @@ export function autoLedger(data, sums, today) {
     const auto = isAutoGoal(data, goal);
     const from = auto ? goal.autoFrom : data.startDate;
     const closed = []; // 지난 주들에 못 갚고 남은 부족분(out에 든 객체를 그대로 들고 있어 나중에 갚으면 결과에 반영된다)
+    // v108: debtResetFrom(교재를 바꾼 날 등)이 든 주가 시작될 때, 그 전 주들에 못 갚고 남은 부족분을 지운다 — 새 교재 진도로 계획을
+    // 다시 세웠으니 옛 부족분은 갚을 대상이 아니다. 남은 부족분은 cleared 표시만 달아(칸 색·휴식 저축 계산은 그대로)
+    // 진도율 🐢에 안 잡히게 하고, 이후 초과분도 그걸 갚느라 쓰이지 않는다. 그 주 안에서 바꾼 날 전에 생긴 부족분은 평소처럼 남는다.
+    const reset = goal.debtResetFrom || null;
+    let resetDone = !reset;
     for (let ws = weekStartOf(data, from); ws <= today; ws = addDays(ws, 7)) {
       const weekEnd = addDays(ws, 7);
+      if (!resetDone && weekEnd > reset) {
+        closed.forEach((x) => { x.cleared = true; });
+        closed.length = 0;
+        resetDone = true;
+      }
       const open = weekEnd > today;
       const prepay = ws >= PREPAY_FROM;
       const laterFirst = ws >= LATER_FIRST_FROM;
