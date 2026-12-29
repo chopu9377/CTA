@@ -751,8 +751,13 @@ body {
   color: var(--text-muted);
 }
 
+/* 두께·색을 안 정하면 브라우저 기본(3px, 글자색)으로 그려져 다크에서 흰 점선이 된다(v110) */
 .goal-row.maint {
-  border-style: dashed;
+  border: 1px dashed var(--gridline);
+}
+
+.goal-row.maint:not(.selected) {
+  box-shadow: none;
 }
 
 .unit.maint-tag {
