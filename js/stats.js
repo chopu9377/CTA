@@ -7,9 +7,14 @@ import { applyPostpone } from "./postpone.js";
 import { minutesOn } from "./minutes.js";
 
 export function trackAt(data, dateStr) {
+  // 날짜가 가장 늦은 전환(그날 이전)을 따른다 — 배열 순서가 아니라(v109: 미래 전환 기록이 있어도 나중에 누른 전환이 덮어쓰지 않게)
   let track = 2;
+  let at = "";
   data.trackSwitches.forEach((s) => {
-    if (s.from <= dateStr) track = s.track;
+    if (s.from <= dateStr && s.from >= at) {
+      track = s.track;
+      at = s.from;
+    }
   });
   return track;
 }
