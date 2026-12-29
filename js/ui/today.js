@@ -172,10 +172,10 @@ function lightHTML(data, report, light) {
 function maintSectionHTML(data, ctx, today, maintGoals, maintTargets, selected) {
   if (!maintGoals.length) return "";
   const label = TRACK_LABEL[maintGoals[0].track];
-  return `<div class="maint-title">${label} 유지 · 가볍게 <small>(못 채워도 미달로 안 세요)</small></div>
+  return `<div class="maint-box"><div class="maint-title">${label} 유지 · 가볍게 <small>(못 채워도 미달로 안 세요)</small></div>
     ${maintGoals
       .map((g) => goalRowHTML(data, ctx, { goal: g, target: maintTargets[g.id] || 0, done: ctx.sums.get(`${g.id}|${today}`) || 0 }, selected && g.id === selected.id, "유지"))
-      .join("")}`;
+      .join("")}</div>`;
 }
 
 // 주간 목표 화면(v87 Codex, v91 다듬음 — 일간 화면 대신 이것만 보인다). 주간 탭 = 전체·과목별 달성률, 오늘 탭 = 과목별 입력.

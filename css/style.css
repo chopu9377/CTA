@@ -751,9 +751,20 @@ body {
   color: var(--text-muted);
 }
 
-/* 두께·색을 안 정하면 브라우저 기본(3px, 글자색)으로 그려져 다크에서 흰 점선이 된다(v110) */
+/* 2차(1차) 유지 과목: 과목마다 테두리를 두르지 않고 묶음 전체를 네모 하나로(v111) */
+.maint-box {
+  margin: 16px 0 8px;
+  padding: 12px 0 4px;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--gridline);
+}
+
+.maint-box .maint-title {
+  margin: 0 14px 4px;
+}
+
 .goal-row.maint {
-  border: 1px dashed var(--gridline);
+  margin-bottom: 0;
 }
 
 .goal-row.maint:not(.selected) {
