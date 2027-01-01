@@ -1,4 +1,4 @@
-const CACHE_NAME = "cta-static-v111";
+const CACHE_NAME = "cta-static-v112";
 const APP_SHELL = [
   "./",
   "./index.html",

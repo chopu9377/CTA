@@ -85,7 +85,8 @@ export function bonusSavings(data, ctx, today) {
   ctx.sums.forEach((done, key) => {
     const [goalId, date] = key.split("|");
     const goal = goalById.get(goalId);
-    if (!goal || date > today || goal.track !== trackAt(data, date)) return;
+    // noSavings: 끝난 인강·시간 기록용 과목처럼 줄일 목표가 없는 과목은 저축을 쌓지 않는다(v112, 기록·진도는 그대로)
+    if (!goal || goal.noSavings || date > today || goal.track !== trackAt(data, date)) return;
     const excess = done - (targetsFor(data, date)[goalId] || 0);
     if (excess > 0) add(goalId, excess);
   });
